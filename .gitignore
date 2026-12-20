@@ -1,0 +1,15 @@
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local secrets / generated files
+*.local
+.env
+*.secret.yaml
+kubeconfig*
+
+# Temporary
+*.tmp
+*.log

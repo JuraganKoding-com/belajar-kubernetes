@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-slow-start
+  labels:
+    app: web-slow-start
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web-slow-start
+  template:
+    metadata:
+      labels:
+        app: web-slow-start
+    spec:
+      initContainers:
+        - name: init-sleep
+          image: busybox:1.36
+          command: ["sh", "-c", "echo preparing; sleep 5"]
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          startupProbe:
+            tcpSocket:
+              port: 80
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 10
+            timeoutSeconds: 2
